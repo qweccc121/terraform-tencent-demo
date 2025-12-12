@@ -88,12 +88,12 @@ terraform apply
 **在本地调试运行成功的基础上添加tag进行测试**
 
 #### 1.将本地运行成功后的状态文件上传到cos桶
-<img width="1498" height="609" alt="image" src="https://github.com/user-attachments/assets/1bd21796-9155-45bd-b9ae-3a284cbfd463" />
+<img width="1498" height="609" alt="image" src="images/1.png" />
 
 
 #### 2.配置GitHub密钥
 进入仓库 Settings -> Secrets and variables -> Actions -> New repository secret，将腾讯云的密钥上传上去
-<img width="1498" height="609" alt="image" src="https://github.com/user-attachments/assets/3a3f5e7a-0926-4271-96f4-17ac5131c5bb" />
+<img width="1498" height="609" alt="image" src="images/2.png" />
 
 #### 3.标准操作流程
 严格遵循 “提单即计划，合并即部署” 的原则
@@ -107,15 +107,15 @@ git commit -m "feat: 修改NEW_TAG"
 git push origin ckc
 ```
 发起 Pull Request (PR)
-<img width="1498" height="609" alt="image" src="https://github.com/user-attachments/assets/076330de-10b9-4c33-a549-a9ffe5da9e24" />
+<img width="1498" height="609" alt="image" src="images/3.png" />
 审查Plan（变更计划）
-<img width="1498" height="609" alt="image" src="https://github.com/user-attachments/assets/efacac2b-a0da-446d-bea8-46193af60960" />
+<img width="1498" height="609" alt="image" src="images/4.png" />
 合并代码后自动部署，查看部署结果
-<img width="1498" height="609" alt="image" src="https://github.com/user-attachments/assets/46f4c7a0-a120-4d48-a948-8078b2ee92df" />
+<img width="1498" height="609" alt="image" src="images/5.png" />
 
 在 Terraform Apply 步骤中，查看日志输出：
 ✅ Apply complete! Resources: 0 added, 1 changed, 0 destroyed. 代表成功。
-<img width="1498" height="609" alt="image" src="https://github.com/user-attachments/assets/6dd61e73-7a36-4c93-80b9-c001c71fa27f" />
+<img width="1498" height="609" alt="image" src="images/6.png" />
 
 
 
