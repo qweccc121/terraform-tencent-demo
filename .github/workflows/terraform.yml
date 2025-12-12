@@ -1,0 +1,70 @@
+name: Terraform Deploy
+
+# 触发器：push到main分支时执行该流程
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'environments/dev/**'  # 只有改了dev环境的代码才触发
+      - 'modules/**'           # 或者改了底层模块才触发
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'environments/dev/**'
+      - 'modules/**'
+      
+permissions:
+  contents: read        # 允许读取您的代码 (git clone)
+  pull-requests: write  # 允许机器人往您的 PR 评论区写东西
+  
+# 任务定义
+jobs:
+    terraform:
+        name: "Deploy to Tencent Cloud"
+        runs-on: ubuntu-latest # 使用GitHub提供的最新Ubuntu虚拟机
+        defaults:
+           run:
+                working-directory: ./environments/dev
+
+        # 步骤
+        steps:
+            # 1.引用GitHub官方插件拉取代码，v4版本
+            - name: Checkout Code
+              uses: actions/checkout@v4
+             
+            # 2.引用官方写好的现成插件下载terraform
+            - name: Setup Terraform
+              uses: hashicorp/setup-terraform@v3
+            
+            # 3.初始化执行init命令
+            - name: Terraform init
+              id: init
+              env:
+                TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+                TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+              run: terraform init
+            
+            # 4.执行格式检查命令
+            - name: Terraform Format
+              run: terraform fmt -check
+              continue-on-error: true
+            
+            # 5.模拟计划（plan）-- 只在PR阶段运行
+            - name: Terraform Plan
+              id: plan
+              if: github.event_name == 'pull_request'
+              env:
+                TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+                TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+              run: terraform plan -no-color
+              continue-on-error: false
+              
+              
+            # 6.执行apply命令开始应用变更
+            - name: Terraform Apply
+              if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+              env: 
+                TENCENTCLOUD_SECRET_ID: ${{ secrets.TENCENTCLOUD_SECRET_ID }}
+                TENCENTCLOUD_SECRET_KEY: ${{ secrets.TENCENTCLOUD_SECRET_KEY }}
+              run: terraform apply -auto-approve
+        
